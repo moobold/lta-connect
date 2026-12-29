@@ -12,7 +12,7 @@ window.alert=m=>popup('<p style="margin-top:0">'+esc(m)+'</p><button class="b" o
 let annOK=false,pkLast=null;
 const G=['fees','pay','dash'];let dirMode=false,fails=0,until=0,session=null,lt='home',lm='admin',lpick=true,pid=0,ptab='home',newCred=null,tid='',lastAct=Date.now();
 async function hp(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('lta|'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'x'+btoa('lta|'+p)}}
-function loginView(){if(lpick)return rolePick();if(lm=='acc')return accLogin();if(lm=='head')return headLogin();if(lm=='dir')return dirLogin();if(lm=='parent')return parentLogin();if(lm=='teacher')return teacherLogin();const adm=lm=='admin',first=adm&&!S.pin,noStaff=!adm&&!S.tpin,kd=`onkeydown="if(event.key=='Enter')pinGo()" oninput="auto()"`;
+function loginView(){if(lpick)return rolePick();if(lm=='acc')return accLogin();if(lm=='head')return headLogin();if(lm=='dir')return dirLogin();if(lm=='parent')return parentLogin();if(lm=='teacif(lm=='teacher')return teacherLogin();if(lm=='admin')return adminLogin();her')return teacherLogin();const adm=lm=='admin',first=adm&&!S.pin,noStaff=!adm&&!S.tpin,kd=`onkeydown="if(event.key=='Enter')pinGo()" oninput="auto()"`;
   return `<div class="card" style="max-width:380px;margin:24px auto">${seg()}
   <b>${first?'Create the admin PIN':adm?'Admin sign in':'Teacher sign in'}</b>
   <p class="m">${first?'Welcome to Libal Trinity Academy. Choose a PIN of 4 to 8 digits to protect the admin area.':adm?'Enter your admin PIN to continue.':noStaff?'No staff PIN has been set yet. Ask the admin to create one under Dashboard, then Staff PIN.':'Enter the staff PIN given to you by the school.'}</p>
@@ -52,6 +52,26 @@ async function teacherGo(){const e=$('pe');if(lkChk(e))return
   const c=$('tc').value,id=$('tid').value.trim().toUpperCase(),pw=$('tpw').value,t=(S.teachers||[]).find(x=>x.id==id),LK='T:'+id;if(lkChk(e,LK))return;
   if(!t||!tClasses(t).includes(c)||!pw||(await ph3(t.id,pw))!==t.pw){if(lkFail(LK))e.textContent=lkMsg(lkLeft([LK]));else e.textContent='The class, teacher ID or password is wrong.';return}
   lkOk(LK);fails=0;twoStep('teacher',t,()=>{tid=t.id;cls=c;recId=0;annDraft={t:'',m:'',a:String(S.classes.indexOf(cls))};tab=t.tmp?'acct':'students';session='teacher';lastAct=Date.now();R()})}
+function adminLogin(){const kd=`onkeydown="if(event.key=='Enter')adminGo()" oninput="auto()"`;
+  return `<div class="card" style="max-width:380px;margin:24px auto">${seg()}<b>Admin sign in</b><p class="m">Enter your admin ID and password.</p>
+  <input id="aid2" autocomplete="off" placeholder="Admin ID, e.g. ADMIN001" aria-label="Admin ID" ${kd}><input id="apw2" type="password" autocomplete="off" style="margin-top:8px" placeholder="Password" aria-label="Password" ${kd}>
+  <p id="pe" class="bad" role="alert"></p><div class="row"><button class="b" onclick="adminGo()">Sign in</button></div></div>`}
+async function adminGo(){const e=$('pe');if(lkChk(e))return
+  const id=$('aid2').value.trim().toUpperCase(),pw=$('apw2').value,LK='ADM:'+id;if(lkChk(e,LK))return;
+  if(!id||!pw){e.textContent='Enter your admin ID and password.';return}
+  e.textContent='Signing in...';
+  try{
+    const p=await window.__ltaAuth.signIn(id,pw);
+    if(!p||p.role!=='admin'){e.textContent='That account is not an admin account.';return}
+    lkOk(LK);fails=0;role='admin';
+    try{localStorage.setItem('schooldesk_role','admin')}catch(_){}
+    await initCloud();
+    twoStep('admin',null,()=>{session='admin';lastAct=Date.now();R()});
+  }catch(err){
+    if(lkFail(LK))e.textContent=lkMsg(lkLeft([LK]));
+    else e.textContent='The admin ID or password is wrong.';
+  }}
+
 /* Automatic unique IDs */
 const nextSid=()=>Math.max(+S.n||1,...S.students.concat(S.alumni||[]).map(x=>(+x.id||0)+1));
 const nextTnum=()=>Math.max(+S.tn||1,...(S.teachers||[]).map(t=>(parseInt(String(t.id).replace(/\D/g,''),10)||0)+1));
