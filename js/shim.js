@@ -94,6 +94,22 @@
     }
   };
 
+  window.__ltaAuth={
+    signIn:async function(id,pw){
+      await loadSdk();
+      if(!client)client=window.supabase.createClient(URL_,KEY);
+      await client.auth.signOut();
+      profile=null;authPromise=null;
+      var email=id.trim().toLowerCase().replace('-','')+'@lta-connect.school';
+      var r=await client.auth.signInWithPassword({email:email,password:pw});
+      if(r.error)throw r.error;
+      var p=await client.from('profiles').select('*').eq('id',r.data.user.id).single();
+      if(p.error)throw p.error;
+      profile=p.data;
+      return profile;
+    }
+  };
+
   window.claude={
     __lta:true,
     use:async function(n){
