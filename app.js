@@ -1934,3 +1934,19 @@ setMsg('');$('spc').src=(document.querySelector('.crest')||{}).src||'';
 const cl=initCloud();
 Promise.race([Promise.all([new Promise(r=>setTimeout(r,1400)),cl]),new Promise(r=>setTimeout(r,1700))]).catch(()=>{}).then(()=>{const sp=$('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),350)}});
 ['click','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>lastAct=Date.now()));setInterval(()=>{if(session&&Date.now()-lastAct>6e5)lockAdmin()},30000);
+const firebaseConfig = {
+  apiKey: "AIzaSyBOnDhQzfihEacm09jaJzxmI96BT3Y2Re0",
+  authDomain: "schooldesk-d16b1.firebaseapp.com",
+  projectId: "schooldesk-d16b1",
+  storageBucket: "schooldesk-d16b1.firebasestorage.app",
+  messagingSenderId: "592626225788",
+  appId: "1:592626225788:web:4734544b05466f7a33aff9"
+};
+async function initCloud(){
+  if(DB) return;await new Promise(r=>setTimeout(r,0));
+  if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  DB = firebase.firestore();
+  const snap = await DB.doc('school/core').get();
+  if(snap.exists){ await pull(); } else { await push(); }
+}
+if(ldRole()){ initCloud().catch(e=>console.error(e)); }
